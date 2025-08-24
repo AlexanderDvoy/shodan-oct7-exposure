@@ -1,85 +1,98 @@
-# השפעת 7 באוקטובר על החשיפה של מערכות ישראליות באינטרנט (Shodan)
+Shodan Oct 7 Exposure Project
+📌 Overview
 
-פרויקט **OSINT/Awareness** קצר שמבצע חיפושי Shodan ממוקדים בישראל, סופר תוצאות (Counts) ומציג טבלה וגרף פשוטים.
-המטרה: **העלאת מודעות** לחשיפות בסיסיות (RDP/SSH/DB/IoT/ICS) בישראל אחרי 7 באוקטובר — בלי לפרסם פרטים מזהים, ובלי לבצע כל פעולת ניצול.
+This project uses the Shodan API to measure the exposure of critical services in Israel after the October 7th, 2023 events, highlighting the digital attack surface of the country.
+The goal is awareness only – no scanning, no exploitation, no sensitive details.
+We only rely on Shodan’s public search API with count queries.
 
-> ⚠️ אתיקה ושימוש אחראי: הפרויקט מיועד למטרות למידה, מחקר ואינדוקציה בלבד. אל תבצעו שימוש החורג מכללי החוק, האתיקה וה־ToS של Shodan. הימנעו מפרסום פרטים מזהים (IP/Hostnames) ושמרו על פרטיות.
+⚙️ Features
 
----
+Automated Shodan queries for common services (RDP, SSH, Cameras, Databases, ICS).
 
-## מה הפרויקט עושה
-- מריץ **4–8 שאילתות נפוצות** ל־Shodan על `country:"IL"` (ישראל).
-- לכל שאילתה מבוצעת קריאת **Count** בלבד – מתקבל מספר כולל של תוצאות.
-- שומר קובץ CSV בתיקיית `outputs/` עם התוצאות ע״פ תאריך.
-- מצייר **Bar Chart** (matplotlib) ושומר תמונה ל־`outputs/`.
-- מציג טבלה בטקסט (עם `tabulate`).
+Exports results as:
 
----
+CSV file with service counts
 
-## התקנה והרצה (Windows)
-1) התקן/י Python 3.11+ (ודאו שסימון “Add Python to PATH” מסומן).
-2) הורידו/שבטו את התיקייה הזו למחשב.
-3) פתחו **PowerShell** בתיקייה של הפרויקט והפעילו:
-```powershell
+Bar chart (.png) for easy visualization
+
+Clean console output with tabulated results.
+
+Configurable target country (default: Israel).
+
+🛠 Installation
+1. Clone or download this repository
+git clone https://github.com/<your-user>/shodan-oct7-exposure.git
+cd shodan-oct7-exposure
+
+2. Create virtual environment & install requirements
 python -m venv .venv
-.\.venv\Scripts\activate
-pip install --upgrade pip
+.\.venv\Scripts\activate   # On Windows
+source .venv/bin/activate  # On Linux/Mac
+
 pip install -r requirements.txt
-copy .env.example .env
-notepad .env   # הדביקו את ה-API Key שלכם
-python main.py
-```
-> אם `copy` לא עובד, אפשר להעתיק ידנית את הקובץ `.env.example` ל-`.env`.
 
-4) התוצרים יישמרו בתיקיית `outputs/`:
-   - `exposure_counts_YYYY-MM-DD.csv`
-   - `exposure_bar_YYYY-MM-DD.png`
+3. Configure API key
 
----
+Copy .env.example → .env
 
-## הגדרת מפתח API
-- צרו חשבון ב־Shodan וקבלו **API Key**.
-- בקובץ `.env` שימו:
-```
-SHODAN_API_KEY=הדביקו_כאן_את_המפתח
+Edit .env and add your Shodan API key:
+
+SHODAN_API_KEY=your_api_key_here
 COUNTRY=IL
-```
-- ניתן לשנות/להרחיב את ה־queries ב־`main.py` לפי הצורך.
 
----
+▶️ Usage
 
-## שאילתות ברירת מחדל (ניתנות לשינוי)
-- RDP – `port:3389 country:"IL"`
-- SSH – `port:22 country:"IL"`
-- Cameras – `title:"webcam" country:"IL"`
-- Elasticsearch – `port:9200 country:"IL"`
-- MongoDB – `port:27017 country:"IL"`
-- Redis – `port:6379 country:"IL"`
-- MySQL – `port:3306 country:"IL"`
-- ICS/Modbus – `port:502 country:"IL"`
+Run:
 
-> אפשר להוסיף גם Kibana (`port:5601`), PostgreSQL (`5432`), VNC (`5900`), WinRM (`5985,5986`), ועוד.
-
----
-
-## קבצים חשובים
-- `main.py` – קוד ההרצה.
-- `requirements.txt` – חבילות Python.
-- `.env.example` – דוגמה לקובץ משתני סביבה.
-- `outputs/` – תוצרי הרצה (CSV/PNG).
-
----
-
-## GitHub – הצעה ל־README קצר
-1) תיאור קצר: מטרות הפרויקט (Awareness בלבד), איך מריצים, ומה מקבלים.
-2) צילום מסך של הגרף מטיקיית `outputs/`.
-3) דיסקליימר אתי ברור (אין פרסום IP/Hostnames, אין שימוש לרעה).
-
----
+python main.py
 
 
+You will get:
 
----
+Console output with exposed service counts.
 
-## רישוי
-MIT License – ראו קובץ `LICENSE`.
+Results saved to outputs/:
+
+exposure_counts_YYYY-MM-DD.csv
+
+exposure_bar_YYYY-MM-DD.png
+
+Example console output:
+
+=== Exposure Results ===
+
+| Service              | Total  |
+|----------------------|--------|
+| RDP (3389)           | 45565  |
+| SSH (22)             | 70614  |
+| Cameras              | 9      |
+| Elasticsearch (9200) | 41441  |
+...
+
+📊 Example Visualization
+
+Bar chart of exposed services:
+(example image to be added)
+
+⚠️ Ethical Notice
+
+This project is for educational and awareness purposes only.
+
+No scanning, attacking, or identifying specific targets.
+
+Do not publish IPs, hostnames, or sensitive screenshots.
+
+Always follow Shodan’s Terms of Service
+.
+
+📌 Use Cases
+
+Raise awareness on LinkedIn, conferences, or internal cyber workshops.
+
+Compare exposure trends between countries.
+
+Encourage organizations to harden internet-facing services.
+
+📄 License
+
+MIT License – feel free to fork and adapt.
