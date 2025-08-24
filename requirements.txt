@@ -1,0 +1,5 @@
+shodan
+python-dotenv
+pandas
+matplotlib
+tabulate
